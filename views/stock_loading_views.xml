@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="stock_loading_view_form" model="ir.ui.view">
+        <field name="name">stock.loading.view.form</field>
+        <field name="model">stock.loading</field>
+        <field name="arch" type="xml">
+            <form string="Stock Loading">
+                <header>
+                    <button name="action_confirm" type="object"
+                            string="Confirm"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_done" type="object"
+                            string="Validate"
+                            class="btn-primary"
+                            invisible="state != 'confirm'"/>
+
+                    <button name="action_cancel" type="object"
+                            string="Cancel"
+                            class="btn-secondary"
+                            invisible="state not in ('draft', 'confirm')"/>
+
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            class="btn-secondary"
+                            invisible="state != 'cancel'"/>
+
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,confirm,done"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_pickings"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-exchange"
+                                invisible="picking_count == 0">
+                            <field name="picking_count" widget="statinfo" string="Transfers"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" string="Number Doc" readonly="1"/>
+                            <field name="date" string="Document Date" readonly="state in ('confirm', 'done', 'cancel')"/>
+                            <field name="company_id" readonly="state in ('confirm', 'done', 'cancel')"/>
+                            <field name="distributor_id" readonly="state in ('confirm', 'done', 'cancel')"/>
+                        </group>
+                        <group>
+                            <field name="grsm_id" readonly="state in ('confirm', 'done', 'cancel')"/>
+                            <field name="rsm_id" readonly="state in ('confirm', 'done', 'cancel')"/>
+                            <field name="ss_id" readonly="state in ('confirm', 'done', 'cancel')"/>
+                            <field name="skh_id" readonly="state in ('confirm', 'done', 'cancel')"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Lines">
+                            <field name="line_ids" readonly="state in ('confirm', 'done', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="uom_id"/>
+                                    <field name="quantity"/>
+                                    <field name="location_id"/>
+                                    <field name="location_dest_id"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="total_qty" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="stock_loading_view_list" model="ir.ui.view">
+        <field name="name">stock.loading.view.list</field>
+        <field name="model">stock.loading</field>
+        <field name="arch" type="xml">
+            <list string="Stock Loading">
+                <field name="name" string="Number Doc"/>
+                <field name="grsm_id"/>
+                <field name="rsm_id"/>
+                <field name="ss_id"/>
+                <field name="skh_id"/>
+                <field name="date" string="Document Date"/>
+                <field name="distributor_id"/>
+                <field name="company_id"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="stock_loading_view_search" model="ir.ui.view">
+        <field name="name">stock.loading.view.search</field>
+        <field name="model">stock.loading</field>
+        <field name="arch" type="xml">
+            <search string="Stock Loading">
+                <field name="name" string="Number Doc"/>
+                <field name="distributor_id" string="Distributor"/>
+                <field name="company_id" string="Company"/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_by_distributor"
+                            string="Distributor"
+                            context="{'group_by': 'distributor_id'}"/>
+                    <filter name="group_by_company"
+                            string="Company"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="group_by_state"
+                            string="State"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="stock_loading_action" model="ir.actions.act_window">
+        <field name="name">Stock Loading</field>
+        <field name="res_model">stock.loading</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="stock_loading_view_list"/>
+        <field name="search_view_id" ref="stock_loading_view_search"/>
+        <field name="domain">[('company_id', 'in', allowed_company_ids)]</field>
+    </record>
+
+</odoo>

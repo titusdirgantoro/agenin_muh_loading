@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_stock_loading_root"
+              name="Stock Loading"
+              parent="stock.menu_stock_warehouse_mgmt"
+              sequence="50"
+              action="agenin_muh_loading.stock_loading_action"
+              groups="agenin_muh_loading.group_stock_loading_user"/>
+
+</odoo>
